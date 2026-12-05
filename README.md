@@ -31,13 +31,28 @@ Set these properties within `cloak: { craft: { ... } }` in the nuxt.config.js:
 
 ### Craft GraphQL token
 
-If your Craft GraphQL schema requires authentication, set the `CMS_GRAPHQL_TOKEN` environment variable to a Craft GraphQL token. When it is set, `$craft` sends `Authorization: Bearer <token>` with every request made on the server: during SSR, `nuxt generate` (including `pageTypenames` and `generateRedirects`), Nuxt modules, and serverless functions.
+If your Craft GraphQL schema requires authentication, set a Craft GraphQL token in `privateRuntimeConfig`:
+
+```js
+// nuxt.config.js
+export default {
+  privateRuntimeConfig: {
+    cloak: {
+      craft: {
+        token: process.env.CMS_GRAPHQL_TOKEN,
+      },
+    },
+  },
+}
+```
+
+When it is set, `$craft` sends `Authorization: Bearer <token>` with every request made on the server: during SSR, `nuxt generate` (including `pageTypenames` and `generateRedirects`), and in Nuxt modules via `makeModuleCraftClient()`.
 
 The token is never sent to the browser:
 
-- It is read from `process.env` only when running on the server, so it isn't in the client bundle or the page payload. Requests made from the browser (like Craft previews on fallback pages) are sent without it, so they use Craft's public schema plus any preview `token`.
-- There is intentionally no `cloak.craft.token` option. Everything in `cloak.craft` is copied into `publicRuntimeConfig` and serialized into every page, so the module ignores and warns about a `token` set there.
-- Don't add `CMS_GRAPHQL_TOKEN` to the `env` property of your `nuxt.config`, which would inline it into the client bundle.
+- Nuxt only merges `privateRuntimeConfig` into `$config` on the server, and never serializes it into the page payload. Requests made from the browser (like Craft previews on fallback pages) are sent without it, so they use Craft's public schema plus any preview `token`.
+- Don't set `cloak: { craft: { token } }`. Everything in `cloak.craft` is copied into `publicRuntimeConfig` and serialized into every page, so the module ignores and warns about a `token` set there.
+- Don't add the token to the `env` property of your `nuxt.config`, which would inline it into the client bundle.
 
 ## Usage
 
@@ -93,7 +108,7 @@ Vue.prototype.$craft = makeCraftClient({
 })
 ```
 
-When running on the server, `makeCraftClient` uses `process.env.CMS_GRAPHQL_TOKEN` automatically. You can also pass a `token` setting explicitly, as long as that code only runs on the server.
+To authenticate, pass a `token` setting, as long as that code only runs on the server (like a Netlify function).
 
 ### Regarding fallback
 

@@ -28,12 +28,12 @@ export default function() {
 
 	// Never allow a GraphQL token in module options. cloak.craft is shared by
 	// reference with publicRuntimeConfig, so it would be serialized into every
-	// page. The token is read server-side from process.env.CMS_GRAPHQL_TOKEN.
+	// page. Set it in privateRuntimeConfig.cloak.craft.token instead.
 	if (this.options.cloak.craft.token) {
 		delete this.options.cloak.craft.token
 		consola.withTag('@cloak-app/craft').warn('Ignoring `cloak.craft.token` ' +
-			'because it would be exposed publicly. Set the CMS_GRAPHQL_TOKEN ' +
-			'environment variable instead.')
+			'because it would be exposed publicly. Set ' +
+			'`privateRuntimeConfig.cloak.craft.token` instead.')
 	}
 
 	// Enable the generate fallback. This is done so that Craft's preview system

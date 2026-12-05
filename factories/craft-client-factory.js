@@ -8,9 +8,6 @@ export default function (axios, {
 	// Make empty array if not defined
 	if (!payloadTransformers) payloadTransformers = []
 
-	// Use the server-only GraphQL token if one wasn't explicitly passed in
-	if (!token) token = getServerGraphqlToken()
-
 	// Make Craft instance
 	const craft = axios.create({
 		baseURL: endpoint,
@@ -103,17 +100,6 @@ export function getCraftPreviewTokens(nuxtQuery) {
 	const searchParams = (new URL(window.location.href)).searchParams
 	if (!searchParams) return
 	return { token: searchParams.get('token') }
-}
-
-// Read the Craft GraphQL token from the environment, but only when running
-// on the server (SSR, nuxt generate, modules, serverless functions). It is
-// intentionally never read from module options or runtime config, since
-// cloak.craft options are copied into publicRuntimeConfig and serialized into
-// every page. In the browser this always returns undefined.
-export function getServerGraphqlToken() {
-	if (typeof window !== 'undefined') return
-	if (typeof process === 'undefined' || !process.env) return
-	return process.env.CMS_GRAPHQL_TOKEN || undefined
 }
 
 // Make a custom erorr object

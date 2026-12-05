@@ -12,5 +12,8 @@ export function makeCraftClient(settings = {}) {
 // when a module runs, the injected plugin instance of $craft isn't ready yet.
 export function makeModuleCraftClient(moduleContainer) {
 	const craftOptions = moduleContainer.options.cloak.craft
-	return moduleContainer.options.craftMock || makeCraftClient(craftOptions)
+	const token = moduleContainer.options.privateRuntimeConfig
+		?.cloak?.craft?.token
+	return moduleContainer.options.craftMock ||
+		makeCraftClient({ ...craftOptions, token })
 }
