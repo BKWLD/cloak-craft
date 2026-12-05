@@ -1,4 +1,5 @@
 import { join } from 'path'
+import consola from 'consola'
 import {
 	requireLate,
 	requireOnce,
@@ -24,6 +25,16 @@ export default function() {
 		site: process.env.CMS_SITE,
 		mocks: [],
 	})
+
+	// Never allow a GraphQL token in module options. cloak.craft is shared by
+	// reference with publicRuntimeConfig, so it would be serialized into every
+	// page. The token is read server-side from process.env.CMS_GRAPHQL_TOKEN.
+	if (this.options.cloak.craft.token) {
+		delete this.options.cloak.craft.token
+		consola.withTag('@cloak-app/craft').warn('Ignoring `cloak.craft.token` ' +
+			'because it would be exposed publicly. Set the CMS_GRAPHQL_TOKEN ' +
+			'environment variable instead.')
+	}
 
 	// Enable the generate fallback. This is done so that Craft's preview system
 	// will work on pages that haven't been statically generate yet, aka new
