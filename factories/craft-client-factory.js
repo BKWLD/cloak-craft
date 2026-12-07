@@ -2,7 +2,7 @@ import pickBy from 'lodash/pickBy'
 
 // Factory method for making Craft Axios clients
 export default function (axios, {
-	endpoint, site, query, payloadTransformers
+	endpoint, site, query, payloadTransformers, token
 } = {}) {
 
 	// Make empty array if not defined
@@ -13,6 +13,7 @@ export default function (axios, {
 		baseURL: endpoint,
 		headers: {
 			'Content-Type': 'application/json',
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
 		},
 	})
 
